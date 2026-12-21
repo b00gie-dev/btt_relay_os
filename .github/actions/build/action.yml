@@ -13,14 +13,16 @@ runs:
         cache: pip
         cache-dependency-path: ci/constraints.txt
 
-    # Platform and toolchain are pinned in platformio.ini, so caching them is safe.
+    # Platform, toolchain and library are pinned in platformio.ini, so caching them is safe.
     - uses: actions/cache@v6
       with:
         path: |
           ~/.platformio/.cache
           ~/.platformio/packages
           ~/.platformio/platforms
+          .pio/libdeps
         key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+        restore-keys: ${{ runner.os }}-pio-
 
     - name: Install PlatformIO Core
       shell: bash

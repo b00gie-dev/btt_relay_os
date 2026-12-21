@@ -7,10 +7,10 @@
 ### How it works:
 1) AC power on to relay
 2) relay powers the printer main power supply
-3) after 60 seconds the relay looks for PS_ON signal to be high (over 1 Volt)
+3) after the startup delay the relay looks for PS_ON signal to be high (over 1 Volt)
 4) if PS_ON if high, then relay goes to "<strong>running</strong>" state and awaits PS_ON to go low (0 Volts)
-5) if PS_ON is low, then the relay will go to "<strong>power delay</strong>" state, which means it will shut down after 60 seconds
-6) when the relay shuts down (cuts power to the printer) it will go into "<strong>recovery delay</strong>" state for 30 seconds
+5) if PS_ON is low, then the relay will go to "<strong>power delay</strong>" state, which means it will shut down after the power off delay
+6) when the relay shuts down (cuts power to the printer) it will go into "<strong>recovery delay</strong>" state
 7) after recovery delay, the relay will go into "<strong>tripped</strong>" state, where it will reset itself if PS_ON signal goes to high
 
 > [!TIP]
@@ -38,9 +38,6 @@
 >
 > Only the headers of the MCU library are used, and platform, SDCC toolchain and library are pinned, because all delays depend on the code SDCC makes of `delay_ms`. The reasons are in the comments of `platformio.ini`.
 
-> [!NOTE]
-> Every push is built by GitHub Actions for both MCUs. The hex files can be downloaded from the workflow run, and they are attached to every published release.
-
 ### To flash MCU:
 1) the relay board should have no power
 2) connect 5V serial adapter to board 4 pin header reversing TX and RX, do not connect the 5V pin!
@@ -51,13 +48,13 @@
 7) wait for program to flash, check messages in terminal for errors
 
 > [!NOTE]
-> <p>Use the hex files attached to the <a href="../../releases">releases</a>. The files in the "<strong>bin</strong>" folder are outdated (22 Feb 2025) and do not match the current code.</p>
+> <p>Use the hex files attached to the <a href="../../releases">releases</a>. Every push is also built by GitHub Actions for both MCUs, and its hex files can be downloaded from the workflow run. The files in the "<strong>bin</strong>" folder are outdated (22 Feb 2025) and do not match the current code.</p>
 
 ### Current features:
 - response time: 100ms - changes in conditions faster than this won't be detected, limit to max 500ms
-- startup delay: 60s - the relay will not trip is PS_ON is disconnected (or 0) and power has just been applied
-- power off delay: 60s - time to allow the board/PC to shutdown cleanly (a Raspberry Pi needs more than 20s)
-- recovery delay: 30s - blanking time to avoid fast power off/on cycle, after which relay can recover with PS_ON (self-reset)
+- startup delay (`START_DELAY_S`): 60s - the relay will not trip is PS_ON is disconnected (or 0) and power has just been applied
+- power off delay (`STOP_DELAY_S`): 60s - time to allow the board/PC to shutdown cleanly (a Raspberry Pi needs more than 20s)
+- recovery delay (`RECOVER_DELAY_S`): 30s - blanking time to avoid fast power off/on cycle, after which relay can recover with PS_ON (self-reset)
 
 ### Leds show state:
 - green off and red off - no power to the relay
