@@ -38,6 +38,9 @@
 >
 > Only the headers of the MCU library are used, and platform, SDCC toolchain and library are pinned, because all delays depend on the code SDCC makes of `delay_ms`. The reasons are in the comments of `platformio.ini`.
 
+> [!NOTE]
+> Every push is built by GitHub Actions for both MCUs. The hex files can be downloaded from the workflow run, and they are attached to every published release.
+
 ### To flash MCU:
 1) the relay board should have no power
 2) connect 5V serial adapter to board 4 pin header reversing TX and RX, do not connect the 5V pin!
@@ -48,7 +51,7 @@
 7) wait for program to flash, check messages in terminal for errors
 
 > [!NOTE]
-> <p>You can find hex files ready to flash under "<strong>bin</strong>" folder. This folder is manually updated for now.</p>
+> <p>Use the hex files attached to the <a href="../../releases">releases</a>. The files in the "<strong>bin</strong>" folder are outdated (22 Feb 2025) and do not match the current code.</p>
 
 ### Current features:
 - response time: 100ms - changes in conditions faster than this won't be detected, limit to max 500ms

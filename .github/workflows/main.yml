@@ -1,24 +1,61 @@
 name: PlatformIO CI
 
-on: [push]
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+# Only push runs cancel their predecessor.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
+  # Runs for releases too, so the tagged commit is built on every OS even if
+  # it was never pushed to a branch.
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS on Intel: the Apple Silicon runners (macos-latest) often never start.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    # A failing macOS build is shown on its job but does not fail the run.
+    # A macOS job that never gets a runner is cancelled and still fails it.
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cache/pip
-            ~/.platformio/.cache
-          key: ${{ runner.os }}-pio
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install PlatformIO Core
-        run: pip install --upgrade platformio
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build
 
-      - name: Build PlatformIO Project
-        run: pio run
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{ matrix.os }}-${{ github.run_number }}-${{ github.sha }}
+          path: dist/*.hex
+          if-no-files-found: error
+
+  # Builds the release assets on its own and does not wait for the matrix,
+  # so a slow or failing build on another OS cannot keep them from the release.
+  release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build
+
+      - name: Attach firmware to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Passed as a variable, never written into the script: a tag name may
+          # contain characters the shell would run as commands.
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/*.hex --clobber

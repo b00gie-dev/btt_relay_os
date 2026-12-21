@@ -1,3 +1,4 @@
 last update: 22 feb. 2025
 
-manually updated firmware, use with caution, might be different from current code.
+OUTDATED: these files do not match the current code.
+Use the hex files attached to the GitHub releases instead.
