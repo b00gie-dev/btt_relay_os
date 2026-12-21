@@ -5,12 +5,7 @@ import sys
 
 Import("env")
 
-include_dir = os.path.join(
-    env.subst("$PROJECT_LIBDEPS_DIR"),
-    env.subst("$PIOENV"),
-    "STC15 hardware",
-    "include",
-)
+include_dir = env.subst("$PROJECT_LIBDEPS_DIR/$PIOENV/STC15 hardware/include")
 
 if not os.path.isdir(include_dir):
     sys.stderr.write(
