@@ -34,7 +34,9 @@
 <p>Uses [mgoblin/STC15lib](https://github.com/mgoblin/STC15lib) MCU library.</p>
 
 > [!NOTE]
-> Due to an upstream bug in the MCU library, there is no support for building on Windows.
+> Building is tested on Linux (x86_64), Windows and macOS (Intel), all producing identical hex files. ARM Linux, for example a Raspberry Pi, is not supported: PlatformIO has no SDCC toolchain for it.
+>
+> Only the headers of the MCU library are used, and platform, SDCC toolchain and library are pinned, because all delays depend on the code SDCC makes of `delay_ms`. The reasons are in the comments of `platformio.ini`.
 
 ### To flash MCU:
 1) the relay board should have no power
