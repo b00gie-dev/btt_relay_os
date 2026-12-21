@@ -14,6 +14,7 @@ runs:
         cache-dependency-path: ci/constraints.txt
 
     # Platform, toolchain and library are pinned in platformio.ini, so caching them is safe.
+    # No restore-keys: a changed platformio.ini must start from a clean cache.
     - uses: actions/cache@v6
       with:
         path: |
@@ -22,7 +23,6 @@ runs:
           ~/.platformio/platforms
           .pio/libdeps
         key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
-        restore-keys: ${{ runner.os }}-pio-
 
     - name: Install PlatformIO Core
       shell: bash

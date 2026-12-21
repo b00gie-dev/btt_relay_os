@@ -22,8 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest runs on Apple Silicon (arm64).
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS on Intel: the Apple Silicon runners (macos-latest) often never start.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     # A failing macOS build is shown on its job but does not fail the run.
     # A macOS job that never gets a runner is cancelled and still fails it.

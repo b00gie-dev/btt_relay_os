@@ -3,7 +3,7 @@
 #include <delay.h>
 #include <reset.h>
 
-/* define this to check if PS_ON has signal before going to blanking state */
+/* define this to go back to running as soon as PS_ON has signal again during the power off delay */
 #define IGNORE_FALSE_TRIPPING
 
 #define LED_OFF     P30     /* Power off led (red) */
@@ -19,11 +19,11 @@
 #define BLINKER_MUL     3   /* used for blinking LEDs, multiple of RESPONSE_DELAY */      
 
 #if (RESPONSE_DELAY > 500)
-#error "RESPONSE_DELAY must be lower than 500ms"
+#error "RESPONSE_DELAY must not exceed 500ms"
 #endif
 
 #if (BLINKER_MUL > 250)
-#error "BLINKER_MUL must be lower than 250"
+#error "BLINKER_MUL must not exceed 250"
 #endif
 
 #define S_TO_TICKS(s)   ((s)*1000UL/RESPONSE_DELAY)
@@ -81,8 +81,8 @@ void main(void) {
         /* wait response time */
         delay_ms(RESPONSE_DELAY);
         /* check SCP, state independent */
-        if (SCP)
-            state = tripped_sc;
+        if (SCP && state != tripped_sc)
+            goto_state(tripped_sc);
         /* check states */
         switch (state) {
         case powerup:
@@ -94,13 +94,13 @@ void main(void) {
             updelay += 1;
             blink += 1;
             /* blink led */
-            if (blink > BLINKER_MUL) {
+            if (blink >= BLINKER_MUL) {
                 /* leds */
                 LED_OFF = (!LED_OFF);
                 blink = 0;
             }
             /* check power up delay */
-            if (updelay > PWUP_DLY_TICKS) {
+            if (updelay >= PWUP_DLY_TICKS) {
                 /* check PS_DLY */
                 if (PS_DLY)
                     goto_state(blanking);
@@ -131,18 +131,20 @@ void main(void) {
             updelay += 1;
             blink += 1;
             /* blink led */
-            if (blink > BLINKER_MUL) {
+            if (blink >= BLINKER_MUL) {
                 /* leds */
                 LED_ON = (!LED_ON);
                 blink = 0;
             }
-            /* check power down delay */
-            if (updelay > PWDN_DLY_TICKS)
 #ifdef IGNORE_FALSE_TRIPPING
-                if (!PS_DLY)
-                    goto_state(running);
-                else
+            /* PS_ON is back: cancel, so the next trigger gets the full delay */
+            if (!PS_DLY) {
+                goto_state(running);
+                break;
+            }
 #endif
+            /* check power down delay */
+            if (updelay >= PWDN_DLY_TICKS)
                 goto_state(blanking);
             break;        
         case blanking:
@@ -152,14 +154,14 @@ void main(void) {
             updelay += 1;
             blink += 1;
             /* blink both leds */
-            if (blink > BLINKER_MUL) {
+            if (blink >= BLINKER_MUL) {
                 /* leds */
                 LED_OFF = (!LED_OFF);
                 LED_ON = (!LED_ON);
                 blink = 0;
             }
             /* check power down delay */
-            if (updelay > PWRE_DLY_TICKS) {
+            if (updelay >= PWRE_DLY_TICKS) {
                 /* check PS_DLY, if 1 then go to tripped */
                 if (PS_DLY)
                     goto_state(tripped);
@@ -183,7 +185,7 @@ void main(void) {
             /* increase delay timers */
             blink += 1;
             /* blinking leds alternating them */
-            if (blink > BLINKER_MUL) {
+            if (blink >= BLINKER_MUL) {
                 /* leds */
                 if(LED_ON) {
                     LED_OFF = 1;
