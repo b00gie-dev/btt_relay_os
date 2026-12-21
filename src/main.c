@@ -14,7 +14,7 @@
 
 #define RESPONSE_DELAY  100 /* how fast the sofware responds to input changes */
 #define START_DELAY_S   60  /* time at startup to ignore PS_DLY state */
-#define STOP_DELAY_S    20  /* time to wait before power off after trigger by PS_DLY */
+#define STOP_DELAY_S    60  /* time to wait before power off after trigger by PS_DLY */
 #define RECOVER_DELAY_S 30  /* time to wait before power recovery after PS_DLY gets restored */
 #define BLINKER_MUL     3   /* used for blinking LEDs, multiple of RESPONSE_DELAY */      
 

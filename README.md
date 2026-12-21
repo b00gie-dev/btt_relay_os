@@ -9,7 +9,7 @@
 2) relay powers the printer main power supply
 3) after 60 seconds the relay looks for PS_ON signal to be high (over 1 Volt)
 4) if PS_ON if high, then relay goes to "<strong>running</strong>" state and awaits PS_ON to go low (0 Volts)
-5) if PS_ON is low, then the relay will go to "<strong>power delay</strong>" state, which means it will shut down after 20 seconds
+5) if PS_ON is low, then the relay will go to "<strong>power delay</strong>" state, which means it will shut down after 60 seconds
 6) when the relay shuts down (cuts power to the printer) it will go into "<strong>recovery delay</strong>" state for 30 seconds
 7) after recovery delay, the relay will go into "<strong>tripped</strong>" state, where it will reset itself if PS_ON signal goes to high
 
@@ -56,7 +56,7 @@
 ### Current features:
 - response time: 100ms - changes in conditions faster than this won't be detected, limit to max 500ms
 - startup delay: 60s - the relay will not trip is PS_ON is disconnected (or 0) and power has just been applied
-- power off delay: 20s - time to allow the board/PC to shutdown cleanly
+- power off delay: 60s - time to allow the board/PC to shutdown cleanly (a Raspberry Pi needs more than 20s)
 - recovery delay: 30s - blanking time to avoid fast power off/on cycle, after which relay can recover with PS_ON (self-reset)
 
 ### Leds show state:
