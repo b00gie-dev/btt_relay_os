@@ -61,6 +61,15 @@ void goto_state(states_t new) {
     state = new;
 }
 
+/* count one tick, returns 1 when the blinking leds have to change */
+uint8_t blink_due(void) {
+    blink += 1;
+    if (blink < BLINKER_MUL)
+        return 0;
+    blink = 0;
+    return 1;
+}
+
 /* setup and init i/o */
 void init_io(void) {
     /* setup i/o */
@@ -90,15 +99,11 @@ void main(void) {
             RELAY = 0;
             /* led state */
             LED_ON = 1;
-            /* increase delay timers */
+            /* increase delay timer */
             updelay += 1;
-            blink += 1;
             /* blink led */
-            if (blink >= BLINKER_MUL) {
-                /* leds */
+            if (blink_due())
                 LED_OFF = (!LED_OFF);
-                blink = 0;
-            }
             /* check power up delay */
             if (updelay >= PWUP_DLY_TICKS) {
                 /* check PS_DLY */
@@ -115,9 +120,6 @@ void main(void) {
             /* led state */
             LED_OFF = 0;
             LED_ON = 1;
-            /* reset timers */
-            updelay = 0;
-            blink = 0;
             /* check PS_DLY */
             if (PS_DLY)
                 goto_state(psdelay);
@@ -127,15 +129,11 @@ void main(void) {
             RELAY = 0;
             /* led state */
             LED_OFF = 0;
-            /* increase delay timers */
+            /* increase delay timer */
             updelay += 1;
-            blink += 1;
             /* blink led */
-            if (blink >= BLINKER_MUL) {
-                /* leds */
+            if (blink_due())
                 LED_ON = (!LED_ON);
-                blink = 0;
-            }
 #ifdef IGNORE_FALSE_TRIPPING
             /* PS_ON is back: cancel, so the next trigger gets the full delay */
             if (!PS_DLY) {
@@ -150,17 +148,14 @@ void main(void) {
         case blanking:
             /* tripped state */
             RELAY = 1;
-            /* increase delay timers */
+            /* increase delay timer */
             updelay += 1;
-            blink += 1;
             /* blink both leds */
-            if (blink >= BLINKER_MUL) {
-                /* leds */
+            if (blink_due()) {
                 LED_OFF = (!LED_OFF);
                 LED_ON = (!LED_ON);
-                blink = 0;
             }
-            /* check power down delay */
+            /* check recovery delay */
             if (updelay >= PWRE_DLY_TICKS) {
                 /* check PS_DLY, if 1 then go to tripped */
                 if (PS_DLY)
@@ -182,23 +177,11 @@ void main(void) {
         default:
             /* tripped state */
             RELAY = 1;
-            /* increase delay timers */
-            blink += 1;
             /* blinking leds alternating them */
-            if (blink >= BLINKER_MUL) {
-                /* leds */
-                if(LED_ON) {
-                    LED_OFF = 1;
-                    LED_ON = 0;
-                } else {
-                    LED_OFF = 0;
-                    LED_ON = 1;
-                }
-                /* reset blink timer */
-                blink = 0;
+            if (blink_due()) {
+                LED_OFF = LED_ON;
+                LED_ON = (!LED_ON);
             }
-            /* reset other timers */
-            updelay = 0;
             break;
         }
     }

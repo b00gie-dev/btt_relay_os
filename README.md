@@ -8,8 +8,8 @@
 1) AC power on to relay
 2) relay powers the printer main power supply
 3) after the startup delay the relay looks for PS_ON signal to be high (over 1 Volt)
-4) if PS_ON is high, then relay goes to "<strong>running</strong>" state and awaits PS_ON to go low (0 Volts); if PS_ON is still low, the relay shuts down at once (step 6)
-5) if PS_ON goes low while running, then the relay will go to "<strong>power delay</strong>" state, which means it will shut down after the power off delay; if PS_ON goes high again before that, the relay returns to "<strong>running</strong>" state
+4) if PS_ON is high, the relay goes to "<strong>running</strong>" state. If it is still low, the relay shuts down at once (step 6)
+5) if PS_ON goes low (0 Volts) while running, the relay goes to "<strong>power delay</strong>" state and shuts down after the power off delay. If PS_ON goes high again before that, it returns to "<strong>running</strong>" state
 6) when the relay shuts down (cuts power to the printer) it will go into "<strong>recovery delay</strong>" state
 7) after recovery delay, the relay will go into "<strong>tripped</strong>" state, where it will reset itself if PS_ON signal goes to high
 
